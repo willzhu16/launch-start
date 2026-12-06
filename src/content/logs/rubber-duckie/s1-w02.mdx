@@ -1,0 +1,108 @@
+---
+project: 'rubber-duckie'
+sprint: 1
+kind: 'week'
+week: 2
+title: 'Week 2: Out of the Browser'
+date: 2026-12-06
+tldr: 'Rubber Duckie left the browser. She floats over my editor in her own see-through window, has a tray menu, shows my words while I talk, and comes as a portable .exe. The push-to-talk hotkey didn''t make it, so the sprint gets one more week.'
+shipped:
+  - 'Her own see-through desktop window that stays on top and can be dragged anywhere'
+  - 'A tray menu: bring her to this screen, keep her on top, or quit'
+  - 'Live transcripts, so my words show up while I''m still talking'
+  - 'Swappable parts, all the way down to a different 3D body (she''s still a duck)'
+  - 'She stops listening when my computer locks or goes to sleep'
+  - 'A portable Rubber Duckie.exe, unsigned and with no installer yet'
+struggled:
+  - 'Making sure her models shut down when she does, even if she crashes'
+  - 'A cleanup fix that made the app hang when I quit'
+  - 'Her brain going cold whenever her browser tab sat in the background'
+learned:
+  - 'Desktop apps have to clean up after themselves, crashes included'
+  - 'Electron makes a desktop app easy, and very, very big'
+days: []
+draft: false
+---
+
+import Figure from '../../../components/Figure.astro';
+import desktop from '../../../assets/rubber-duckie/week-2/desktop.png';
+import liveTranscript from '../../../assets/rubber-duckie/week-2/live-transcript.png';
+import settings from '../../../assets/rubber-duckie/week-2/settings.png';
+
+Week 1 ended with a not-so-great setup: I wasn't able to get any progress done, and in general, was coming off the holiday break, struggling to acclimate back into my regular schedule (seriously, does anyone else feel like it's like a punch in the face when you get back to your routines and obligations?).
+
+So...how did it go? Mostly well!
+
+Rubber Duckie is out of the browser. She lives on my desktop now, floating on top of my editor in her own window with no frame and no background. Just a cute duck :)
+
+<Figure src={desktop} alt="Rubber Duckie floating over a VS Code window of TypeScript code, standing beside her box below an open chat panel where she answers a question about a missing homepage banner with questions of her own" caption="Rubber Duckie floating over my editor. Rubber duck mode, so mostly questions." />
+
+## Out of the browser
+
+The desktop version runs on Electron, which means my tiny rubber duck now ships with an entire copy of Chrome inside her. The portable build is over 400 MB, and that's before any of her models. Her sister on this website is about 1.2 MB once you open the box. That's a lot of app for one duck.
+
+I'll likely be looking into alternatives, but for now, it works. I can drag her anywhere on the screen, and clicks on the empty space around her go straight through to whatever's underneath, so she never gets in the way of my code. Click her and the conversation opens. Close it and she goes back to just being a content duck.
+
+There's also a little tray menu now, with exactly three options: Bring Duckie here (for when she gets lost on another monitor), Stay above other windows, and Quit Duckie.
+
+She doesn't follow my editor around yet, though. Move VS Code and she stays where she was, floating over nothing in particular.
+
+## Hearing me
+
+The biggest change to actually talking with her is that my words now show up while I'm still saying them. Before, I'd talk, stop, and then wait to see what she heard. Now there's a little "Hearing you" box that fills in as I go. Words shift around while she figures out what I actually said, and she does one last clean pass when I stop.
+
+<Figure src={liveTranscript} alt="Rubber Duckie's chat panel while recording, with a Hearing you box showing a live draft of the spoken sentence and a Finish button in the composer" caption="The live draft while I talk. Words can still change until I stop." />
+
+She also got a little more respectful of privacy. If my computer goes to sleep or I lock the screen mid-sentence, she stops listening and doesn't start again until I tell her to (this was a fun bug to come back to...)
+
+## A new body (sort of)
+
+Her brain and voice were already swappable. This week the rest of her caught up. Her brain can be any local model server that speaks the usual OpenAI-style API, her voice can use any of Kokoro's speakers, and Settings now has a Load GLB button that swaps her body for any 3D model, with its animations mapped to listening, thinking, and speaking.
+
+<Figure src={settings} alt="Rubber Duckie's settings panel showing Rubber duck conversation mode, the Kokoro Heart voice, llama.cpp for chat and Faster Whisper for transcription, a Character picker set to Duckie, and a Load GLB file button" caption="Settings: her mode, her engines, and the Load GLB button for a new body." />
+
+So technically, Rubber Duckie doesn't have to be a duck anymore.
+
+But she's so cute I think she's here to stay. 
+
+## Cleaning up after herself
+
+This is the part nobody will ever see.
+
+Rubber Duckie runs three things on my machine: a language model, speech recognition, and a voice. If she crashes or gets force-closed, those could keep running in the background, quietly hogging my GPU, and I'd never know.
+
+Learned that Windows has a thing called a Job Object for exactly this. Put processes in one, and when its owner dies, Windows takes everything inside down with it. So now her engines live in one.
+
+My first try put the whole app in there, Chrome included. After that, quitting started to hang in testing (a very clingy duck). Now only the engine side goes in, Chrome stays out, and quitting actually quits.
+
+Not glamorous, but it's the difference between an app and a demo that leaves stuff running on your computer.
+
+## A real .exe
+
+There's a portable build now too: a folder with Rubber Duckie.exe in it. Double-click it and she shows up, no Node install needed. It's unsigned, there's no installer, and her models still have to be set up separately, so it's a me-only build for now.
+
+But it's an app! :)
+
+## What didn't make it
+
+The push-to-talk hotkey. Right now there's a shortcut to record, but it only works while her panel is focused, which kind of defeats the point. The whole idea is to hold a key while I'm in my editor, talk, let go, and have her answer without me clicking anything.
+
+I also haven't checked how she behaves across monitors with different scaling. And the last part of the goal was testing her on my own machine, which means using her on real bugs for a while. Passing tests doesn't count.
+
+## One more week
+
+So I am extending the deadline! Same goal, new end date: December 12 instead of December 5.
+
+Moving a deadline feels a little like cheating, so I'd rather say it out loud here than quietly change a date. The holidays took a week, and the sprint gets that week back (though lowkey might extend it again later depending on progress and how busy life gets).
+
+## What I learned
+
+Desktop apps have to clean up after themselves. Every process she starts is my problem now, including after a crash.
+
+Electron made the desktop part easy, and made her very, very big. For a duck that's supposed to be small and local, that's a little funny.
+
+## Next week
+
+The push-to-talk hotkey, a check on monitors with different scaling, searching for alternatives to reduce size, and then a week of actually using her while I code.
+
+Then the retro. For real this time (maybe).
