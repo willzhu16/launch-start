@@ -1,0 +1,82 @@
+---
+project: 'rubber-duckie'
+sprint: 1
+kind: 'week'
+week: 3
+title: 'Week 3: A Slightly Smaller Duck'
+date: 2026-12-13
+tldr: 'Rubber Duckie went from 415 MB to 97 MB, and I can finally talk to her without leaving my IDE.'
+shipped:
+  - 'A smaller Windows build using Tauri, alongside the Electron one'
+  - 'Push to talk from my editor, even with the chat minimized'
+  - 'Thirteen sizes of rubber duck, ranging from 60% to 180% of her usual size'
+struggled:
+  - 'Getting Duckie to recognize that I’d finished talking when she already had every word I’d said'
+learned:
+  - 'Of the 97 MB it takes to put a rubber duck on my desktop, about 90 MB is Node.js'
+days: []
+draft: false
+---
+
+import { Image } from 'astro:assets';
+import small from '../../../assets/rubber-duckie/week-3/small.png';
+import normal from '../../../assets/rubber-duckie/week-3/default.png';
+import large from '../../../assets/rubber-duckie/week-3/large.png';
+
+Last week I mentioned that Rubber Duckie was rather large (a little over 400 MB) and that I’d be looking into ways of [making her smaller](/projects/rubber-duckie/log/s1-w02/).
+
+Unfortunately, dieting programs for virtual ducks are not exactly trending at the moment, so I figured I’d take matters into my own hands.
+
+Given that the vast majority of that space was taken up by Electron and its copy of Chromium, I poked around a bit and decided to create another version of Duckie using Tauri. It displays her little webpage using WebView2, which comes preinstalled with Windows 11.
+
+The final results?
+
+Drum roll, please...
+
+Electron Duckie weighed in at **415 MB**. Tauri Duckie was **97 MB**.
+
+<small style="display: block; font-size: var(--step--1); line-height: 1.35; color: var(--muted); margin-bottom: var(--s-4)">Disclaimer: Neither includes the models she uses to listen, think and speak. Side effects may include concerned looks from your coworkers, the overwhelming desire to explain to them that you’re actually talking to a rubber duck, and the sudden realization that perhaps you should’ve just let them think you were talking to yourself. This product contains a duck known to the State of California to cause emotional dependency. Batteries not included.</small>
+
+Of the remaining 97 MB for Tauri Duckie, about 90 MB is `node.exe`, which runs the little server that talks to all three models.
+
+Duckie herself? About 1 MB (a skinny queen, if I do say so myself...)
+
+<small style="display: block; font-size: var(--step--1); line-height: 1.35; color: var(--muted); margin-bottom: var(--s-4)">Disclaimer: I have absolutely no idea if I used the term “Skinny Queen” correctly there.</small>
+
+## Physical Size
+
+But that wasn’t all that changed with her size. I decided to make Duckie’s scaling variable so that charming users like yourself can set her to the size you prefer.
+
+<figure style="display: grid; grid-template-columns: 19.3% 29.8% 50.9%; align-items: end; margin-bottom: var(--s-4)">
+  <Image src={small} alt="Rubber Duckie beside her cardboard box at 60% of her usual size" />
+  <Image src={normal} alt="Duckie and her box at their usual size" />
+  <Image src={large} alt="Duckie and her box at 180%, with the same little Click to talk label underneath" />
+</figure>
+
+If you hover over Duckie and scroll down, she shrinks but retains all her cuteness. You can also scroll up, should you feel that there’s a tad too much code visible on your screen.
+
+It is quite the honor to have such power. Use it responsibly.
+
+## Push to talk
+
+I finally got this working! Last week, in order to use the keyboard shortcut to talk to Duckie, I had to click on her chat first. At which point I might as well have just clicked on the Record button.
+
+Now, once I’ve checked **Push to talk** in Settings, I can go back to my IDE (or my web browser, or whatever strange thing is on my screen), hold **Ctrl + Alt + Space**, wait for **Mic on** and start talking. When I let go, Duckie answers.
+
+Her chat can stay minimized the whole time. If I was halfway through typing something to her, it’ll still be there when I open it back up.
+
+And should you happen to figure out what’s wrong with your code in the process of explaining it to her (which, if you’ll recall, is the whole point of rubber duck debugging), you can click on her before letting go to cancel the recording :)
+
+## Are you done talking?
+
+With the shortcut, that’s fairly easy to figure out. Did I let go of the keys? Yes? It’s Duckie’s turn to impress and shine.
+
+In Talk mode, I don’t have to hold anything down, complicating the issue. Thankfully, the solution proved to be quite simple. I trained Duckie to be patient, and she now waits for about two and a half seconds of silence before taking her turn.
+
+## One last thing
+
+If you’d like a rubber duck of your own, [the code and setup instructions are on GitHub](https://github.com/willzhu16/rubber-duckie-desktop). You’ll have to supply your own models if you want her to talk to you.
+
+If you’d just like to watch her waddle about, preen and occasionally sneeze, you can skip that part entirely.
+
+I hope that you love Duckie just as much as I do :)
