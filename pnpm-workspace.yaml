@@ -12,6 +12,8 @@ overrides:
   shiki: 4.5.0
   # Patch the XML stop-node denial-of-service advisory in the RSS build dependency.
   '@astrojs/rss>fast-xml-parser': 5.12.1
+  # SVGO and css-select still request 7.x. The selector fixes first shipped in 8.1.0.
+  css-what@7: 8.1.0
 patchedDependencies:
   picomatch@2.3.2: patches/picomatch@2.3.2.patch
   picomatch@4.0.7: patches/picomatch@4.0.7.patch

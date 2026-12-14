@@ -1,7 +1,7 @@
 ---
 title: 'Rubber Duckie'
 pitch: 'A rubber duck for debugging that talks back. I explain the bug out loud, she asks the question I skipped. Runs on my machine.'
-status: 'in-sprint'
+status: 'shipped'
 featured: false
 draft: false
 createdDate: 2026-11-17
@@ -43,6 +43,8 @@ The part I actually wrote is the gateway in the middle: the modes, the turn-taki
 
 She has three modes: Rubber duck (mostly questions), Debug together (suggestions when I want them), and Just chat. I can type, record a thought and check the transcript before sending it, or turn on Talk mode - speak, pause, and she answers out loud. The mic only turns on when I ask, and it switches off while she's talking.
 
-## Before the sprint
+## On my desktop
 
-The first few days of work were the build: a local workbench, streaming conversation, mic input, local speech, a compact companion layout, and hands-free Talk mode. Right now it's all a browser preview. The rest of Sprint 1 is about turning her into an actual desktop app.
+Duckie started out in a browser window. She now sits on top of my editor in her own little transparent window. Once I’ve enabled push to talk, I can hold down **Ctrl + Alt + Space**, explain my problem and let go. She’ll answer even with the chat minimized.
+
+If you’d like a rubber duck of your own, [the code and setup instructions are on GitHub](https://github.com/willzhu16/rubber-duckie-desktop).
