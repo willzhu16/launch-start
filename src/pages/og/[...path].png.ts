@@ -38,6 +38,7 @@ export async function getStaticPaths() {
   const posts = await publishedPosts();
   const projects = await publishedProjects();
   const logs = await publishedLogs();
+  const projectTitles = new Map(projects.map((project) => [project.id, project.data.title]));
   return [
     ...posts.map((post) => ({
       params: { path: `blog/${post.id}` },
@@ -50,7 +51,11 @@ export async function getStaticPaths() {
     ...logs.map((entry) => ({
       params: { path: `projects/${entry.data.project.id}/log/${logSlug(entry)}` },
       props: {
-        kicker: `${ticketId(entry)} · ${monoDate(entry.data.date)}`,
+        kicker: [
+          projectTitles.get(entry.data.project.id)?.toUpperCase(),
+          ticketId(entry),
+          monoDate(entry.data.date),
+        ].join(' · '),
         title: entry.data.title,
       },
     })),

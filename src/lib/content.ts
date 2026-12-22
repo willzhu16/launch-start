@@ -76,9 +76,9 @@ export function logSlug(entry: CollectionEntry<'logs'>): string {
   return entry.id.split('/').at(-1) ?? entry.id;
 }
 
-/** `LS-S1-W02` / `LS-S1-RETRO` ticket id (vocabulary). */
+/** `S1-W02` / `S1-RETRO` ticket id. Unique within a project, so show the project beside it. */
 export function ticketId(entry: CollectionEntry<'logs'>): string {
-  return `LS-${logSlug(entry).toUpperCase()}`;
+  return logSlug(entry).toUpperCase();
 }
 
 const KEBAB = /^[a-z0-9-]+$/;

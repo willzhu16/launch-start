@@ -9,7 +9,7 @@ import TechChips from '../../components/TechChips.astro';
 import VideoFacade from '../../components/VideoFacade.astro';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
-import { published, publishedPosts } from '../../lib/content';
+import { published, publishedPosts, publishedProjects } from '../../lib/content';
 import { fmtLong, fmtMono } from '../../lib/dates';
 import { blogPostingLd } from '../../lib/seo';
 
@@ -35,6 +35,13 @@ const chrono = [...(await publishedPosts())].sort(
 const idx = chrono.findIndex((p) => p.id === post.id);
 const prevPost = idx > 0 ? chrono[idx - 1] : null;
 const nextPost = idx >= 0 && idx < chrono.length - 1 ? chrono[idx + 1] : null;
+
+// The prev/next labels follow the same rule: a draft project is never named.
+const publishedIds = new Set((await publishedProjects()).map((p) => p.id));
+function projectLabel(entry: typeof post): string {
+  const id = entry.data.project?.id;
+  return id && publishedIds.has(id) ? id : 'general';
+}
 ---
 
 <Base
@@ -87,7 +94,7 @@ const nextPost = idx >= 0 && idx < chrono.length - 1 ? chrono[idx + 1] : null;
         prevPost ? (
           <a href={`/blog/${prevPost.id}/`}>
             <span>← {prevPost.data.title}</span>
-            <span class="mono ctx">{prevPost.data.project?.id ?? 'general'}</span>
+            <span class="mono ctx">{projectLabel(prevPost)}</span>
           </a>
         ) : (
           <a href="/blog/">← All posts</a>
@@ -97,7 +104,7 @@ const nextPost = idx >= 0 && idx < chrono.length - 1 ? chrono[idx + 1] : null;
         nextPost ? (
           <a class="next" href={`/blog/${nextPost.id}/`}>
             <span>{nextPost.data.title} →</span>
-            <span class="mono ctx">{nextPost.data.project?.id ?? 'general'}</span>
+            <span class="mono ctx">{projectLabel(nextPost)}</span>
           </a>
         ) : (
           <span />

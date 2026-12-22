@@ -9,6 +9,7 @@ import type { APIRoute } from 'astro';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { site } from '../data/site';
 import { latestWriting, logPath } from '../lib/content';
+import { feedHtml } from '../lib/feed';
 
 export const GET: APIRoute = async (context) => {
   const writing = await latestWriting(30);
@@ -19,7 +20,7 @@ export const GET: APIRoute = async (context) => {
   const items: RSSFeedItem[] = [];
   for (const item of writing) {
     const { Content } = await render(item.entry);
-    const content = await container.renderToString(Content);
+    const content = feedHtml(await container.renderToString(Content));
     if (item.type === 'log') {
       const project = item.entry.data.project.id;
       items.push({

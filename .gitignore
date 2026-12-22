@@ -17,6 +17,7 @@ node_modules/
 
 # local notes and agent tooling
 /TODO.md
+/local-tests/
 /.agents/
 /.codex/
 

@@ -1,6 +1,8 @@
 ---
-// One line in a writing list: type lozenge, title, mono date.
-import { logPath, ticketId, type WritingItem } from '../lib/content';
+// One line in a writing list: type lozenge, title, mono date. Logs also name
+// their project, since every project has its own "Week 1" and "Sprint 1 Retro".
+import { getEntry } from 'astro:content';
+import { logPath, type WritingItem } from '../lib/content';
 import { fmtISO } from '../lib/dates';
 import StatusLozenge from './StatusLozenge.astro';
 import TicketId from './TicketId.astro';
@@ -11,11 +13,12 @@ interface Props {
 
 const { item } = Astro.props;
 const href = item.type === 'log' ? logPath(item.entry) : `/blog/${item.entry.id}/`;
+const logProject = item.type === 'log' ? await getEntry(item.entry.data.project) : null;
 ---
 
 <li class="row">
   <StatusLozenge status={item.type} />
-  {item.type === 'log' && <TicketId text={ticketId(item.entry)} />}
+  {logProject && <TicketId text={logProject.data.title} />}
   {import.meta.env.DEV && item.entry.data.draft && <StatusLozenge status="draft" />}
   <a class="title" href={href}>{item.entry.data.title}</a>
   <span class="mono date">{fmtISO(item.entry.data.date)}</span>

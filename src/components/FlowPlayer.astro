@@ -1,0 +1,40 @@
+---
+// Plays a [data-flow] figure when it scrolls into view, by moving data-flow
+// through ready → playing ⇄ paused → done. The CSS that reads those states
+// belongs to the figure. Without JS, or with reduced motion, the state never
+// changes and the figure stays a plain static drawing. Render this right after
+// the figure, so "ready" applies before the first paint.
+---
+
+<script is:inline>
+  for (const figure of document.querySelectorAll('[data-flow]:not([data-bound])')) {
+    figure.setAttribute('data-bound', '');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const toggle = figure.querySelector('[data-flow-toggle]');
+    const setState = (state) => {
+      figure.dataset.flow = state;
+      if (!toggle) return;
+      const label = state === 'playing' ? 'Pause' : 'Play';
+      toggle.textContent = label;
+      toggle.setAttribute('aria-label', `${label} animation`);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (figure.dataset.flow === 'ready') setState('playing');
+      },
+      { threshold: 0.3 },
+    );
+    // finished animations drop out of getAnimations(), so none left means done
+    figure.addEventListener('animationend', () => {
+      if (figure.getAnimations({ subtree: true }).length === 0) setState('done');
+    });
+    toggle?.addEventListener('click', () => {
+      setState(figure.dataset.flow === 'playing' ? 'paused' : 'playing');
+    });
+    if (toggle) toggle.hidden = false;
+    setState('ready');
+    observer.observe(figure);
+  }
+</script>

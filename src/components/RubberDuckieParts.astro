@@ -1,7 +1,11 @@
 ---
-// Static hub-and-spoke diagram of Rubber Duckie's parts: the gateway
-// (orchestration) is fixed, the engines plugged into it are swappable.
-// Plain HTML/CSS so it costs no JavaScript and follows the site theme.
+// Hub-and-spoke diagram of Rubber Duckie's parts: the gateway (orchestration)
+// is fixed, the engines plugged into it are swappable. The pulse walks one
+// spoken turn through them, back to the gateway between every step. Plain
+// HTML/CSS so it follows the site theme.
+import { hopTicks, litTicks, type Story } from '../lib/flow';
+import FlowFigure from './FlowFigure.astro';
+
 interface Props {
   caption?: string;
 }
@@ -9,33 +13,75 @@ interface Props {
 const { caption } = Astro.props;
 
 const slots = [
-  { role: 'Ears', what: 'Speech to text', now: 'Faster Whisper or whisper.cpp' },
-  { role: 'Brain', what: 'Language model', now: 'Any GGUF model llama.cpp can run' },
-  { role: 'Voice', what: 'Text to speech', now: "Kokoro's Heart" },
+  { id: 'ears', role: 'Ears', what: 'Speech to text', now: 'Faster Whisper or whisper.cpp' },
+  { id: 'brain', role: 'Brain', what: 'Language model', now: 'Any GGUF model llama.cpp can run' },
+  { id: 'voice', role: 'Voice', what: 'Text to speech', now: "Kokoro's Heart" },
+];
+
+const story: Story = [
+  { from: 'me', to: 'gateway' },
+  { from: 'gateway', to: 'ears' },
+  { from: 'ears', to: 'gateway' },
+  { from: 'gateway', to: 'brain' },
+  { from: 'brain', to: 'gateway' },
+  { from: 'gateway', to: 'voice' },
+  { from: 'voice', to: 'gateway' },
+  { from: 'gateway', to: 'body' },
 ];
 ---
 
-<figure
-  class="parts"
-  aria-label="Diagram: I talk or type to Rubber Duckie's gateway, and the gateway drives the duck's body, which is shared with the website Duckie. The gateway is the part I wrote, and it plugs into three swappable engines: ears (speech to text, Faster Whisper or whisper.cpp), brain (a language model, any GGUF model llama.cpp can run) and voice (text to speech, Kokoro's Heart)."
+<FlowFigure
+  caption={caption}
+  label="Diagram: I talk or type to Rubber Duckie's gateway, and the gateway drives the duck's body, which is shared with the website Duckie. The gateway is the part I wrote, and it plugs into three swappable engines: ears (speech to text, Faster Whisper or whisper.cpp), brain (a language model, any GGUF model llama.cpp can run) and voice (text to speech, Kokoro's Heart). In a spoken turn, what I say goes through the gateway to the ears, then the brain, then the voice, and comes back out through the body."
 >
-  <div class="diagram" aria-hidden="true">
+  <div class="diagram">
     <div class="top">
       <div class="node you">
         <span class="role">Me</span>
         <span class="detail">talk or type</span>
+        {litTicks(story, 'me').map((tick) => <span class="flow-ring" style={`--tick:${tick}`} />)}
       </div>
       <div class="node body">
         <span class="role">Body <span class="tag shared">shared</span></span>
         <span class="detail">the same duck, box and animations as the website Duckie</span>
+        {litTicks(story, 'body').map((tick) => <span class="flow-ring" style={`--tick:${tick}`} />)}
       </div>
     </div>
-    <div class="fan up"></div>
+    <div class="fan up">
+      {
+        hopTicks(story, 'me', 'gateway').map((tick) => (
+          <span class="flow-dot back to-me" style={`--tick:${tick}`} />
+        ))
+      }
+      {
+        hopTicks(story, 'gateway', 'body').map((tick) => (
+          <span class="flow-dot to-body" style={`--tick:${tick}`} />
+        ))
+      }
+    </div>
     <div class="node core">
       <span class="role">Duckie's gateway <span class="tag mine">mine</span></span>
       <span class="detail">modes, turn-taking, mic rules, and what the page is allowed to do</span>
+      {
+        litTicks(story, 'gateway').map((tick) => (
+          <span class="flow-ring" style={`--tick:${tick}`} />
+        ))
+      }
     </div>
-    <div class="fan"></div>
+    <div class="fan">
+      {
+        slots.map(({ id }) => (
+          <>
+            {hopTicks(story, 'gateway', id).map((tick) => (
+              <span class={`flow-dot to-${id}`} style={`--tick:${tick}`} />
+            ))}
+            {hopTicks(story, id, 'gateway').map((tick) => (
+              <span class={`flow-dot back to-${id}`} style={`--tick:${tick}`} />
+            ))}
+          </>
+        ))
+      }
+    </div>
     <div class="slots">
       {
         slots.map((s) => (
@@ -45,29 +91,24 @@ const slots = [
             </span>
             <span class="detail">{s.what}</span>
             <span class="now">{s.now}</span>
+            {litTicks(story, s.id).map((tick) => (
+              <span class="flow-ring" style={`--tick:${tick}`} />
+            ))}
           </div>
         ))
       }
     </div>
   </div>
-  {caption && <figcaption class="mono">{caption}</figcaption>}
-</figure>
+</FlowFigure>
 
 <style>
-  .parts {
-    margin-block: var(--s-6);
-  }
   .diagram {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: var(--s-6) var(--s-4);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--r-m);
-    font-family: var(--font-ui);
   }
   .node {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
@@ -138,10 +179,10 @@ const slots = [
   .fan::before {
     content: '';
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     top: 0;
     width: 2px;
-    height: 50%;
+    height: 100%;
     background: var(--muted);
     opacity: 0.6;
   }
@@ -162,22 +203,49 @@ const slots = [
   }
   .fan.up::before {
     top: 50%;
+    height: 50%;
   }
   .fan.up::after {
     top: 0;
     border: 2px solid var(--muted);
     border-top: 0;
   }
+  /* Routes, always written outward from the gateway; .back runs them in reverse. */
+  .fan {
+    --y0: 0%;
+    --y1: 50%;
+    --y2: 50%;
+    --y3: 100%;
+  }
+  .fan.up {
+    --y0: 100%;
+    --y3: 0%;
+  }
+  .flow-dot {
+    --x0: 50%;
+    --x1: 50%;
+  }
+  .to-me,
+  .to-ears {
+    --x2: 0%;
+    --x3: 0%;
+  }
+  .to-body,
+  .to-voice {
+    --x2: 100%;
+    --x3: 100%;
+  }
+  .to-brain {
+    --x2: 50%;
+    --x3: 50%;
+    --y1: 20%;
+    --y2: 80%;
+  }
   .slots {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--s-3);
     width: 100%;
-  }
-  figcaption {
-    margin-top: var(--s-2);
-    color: var(--muted);
-    font-size: 0.66rem;
   }
   @media (max-width: 560px) {
     .top {
@@ -195,6 +263,13 @@ const slots = [
     .fan:not(.up)::before,
     .fan:not(.up)::after {
       display: none;
+    }
+    /* one straight wire serves all three stacked slots; the lit card says which */
+    .fan:not(.up) .flow-dot {
+      --x2: 50%;
+      --x3: 50%;
+      --y1: 20%;
+      --y2: 80%;
     }
     .slots {
       grid-template-columns: 1fr;

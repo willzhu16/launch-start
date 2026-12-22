@@ -18,6 +18,11 @@
       void import(bundleUrl).then((bundle) => {
         if (connection.signal.aborted) return;
         this.mounted = bundle.mountDuckieWidget(this, { apiBase: '/api/duckie', cloudVoice: true });
+        // On phones the "Ask Duckie" label covers the text beside the box. The bundle is
+        // generated, so the page adds the rule; the button keeps its aria-label.
+        const phoneLauncher = document.createElement('style');
+        phoneLauncher.textContent = '@media (max-width: 480px) { #launcher span { display: none; } }';
+        this.shadowRoot?.append(phoneLauncher);
       }).catch((error) => {
         if (connection.signal.aborted) return;
         console.error('Duckie loader failed', error);

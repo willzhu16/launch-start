@@ -150,6 +150,27 @@ describe('dist smoke suite', () => {
     }
   });
 
+  it('names the project on every log in the home writing list', () => {
+    const html = readFileSync(join(DIST, 'index.html'), 'utf8');
+    const rows = [...html.matchAll(/<li class="row"[\s\S]*?<\/li>/g)].map(([row]) => row);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const project = /href="\/projects\/([^/]+)\/log\//.exec(row)?.[1];
+      if (!project) continue;
+      const source = join(CONTENT, 'projects', project, 'index.mdx');
+      expect(row).toContain(unquote(readFrontmatter(source).title));
+    }
+  });
+
+  it('never shows a repository heading without repository facts under it', () => {
+    for (const file of htmlFiles(join(DIST, 'projects'))) {
+      const html = readFileSync(file, 'utf8');
+      if (html.includes('aria-label="repository"')) {
+        expect(html, `${file} has an empty repository section`).toContain('Last commit');
+      }
+    }
+  });
+
   it('includes every feed-eligible item link in rss.xml', () => {
     const rssPath = join(DIST, 'rss.xml');
     expect(existsSync(rssPath), `missing ${rssPath}`).toBe(true);
@@ -163,6 +184,17 @@ describe('dist smoke suite', () => {
     for (const entry of feedItems) {
       expect(rss, `rss.xml missing ${entry.urlPath}`).toContain(entry.urlPath);
     }
+  });
+
+  it('keeps scripts and the buttons they drive out of rss.xml', () => {
+    const rss = readFileSync(join(DIST, 'rss.xml'), 'utf8');
+    expect(rss).not.toMatch(/&lt;(script|button)\b/);
+  });
+
+  it('writes every address in rss.xml in full', () => {
+    const rss = readFileSync(join(DIST, 'rss.xml'), 'utf8');
+    expect(rss).not.toMatch(/ (?:href|src|srcset|poster)=(?:"|&quot;)\/(?!\/)/);
+    expect(rss).not.toMatch(/\d[wx], \//);
   });
 
   it('emits a sitemap index', () => {
@@ -234,6 +266,10 @@ describe('dist smoke suite', () => {
     expect(headers).toContain('Content-Security-Policy:');
     expect(headers).toContain("media-src 'self' blob:");
     expect(headers).toContain("connect-src 'self';");
+    // Cloudflare's edge-injected analytics beacon is the only outside script
+    expect(headers).toContain(
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;",
+    );
     expect(headers).toContain("object-src 'none';");
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain('X-Frame-Options: DENY');
