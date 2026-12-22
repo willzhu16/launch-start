@@ -16,6 +16,15 @@ function localDay(now: Date, timeZone: string): string {
   }).format(now);
 }
 
+/**
+ * Today's date in `timeZone` as UTC midnight, the shape frontmatter dates have.
+ * Sprint math needs this rather than the raw clock, whose UTC day is already
+ * tomorrow during the author's evening.
+ */
+export function calendarDay(now: Date, timeZone: string): Date {
+  return new Date(localDay(now, timeZone));
+}
+
 /** True once the calendar day in `timeZone` has reached the entry's date. */
 export function isDatePublished(date: Date, now: Date, timeZone: string): boolean {
   const entryDay = date.toISOString().slice(0, 10);

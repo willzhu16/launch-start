@@ -69,6 +69,15 @@ const ogImageUrl = absoluteUrl(ogImage ?? '/og-default.png');
         // storage can be unavailable (private mode); the OS preference still applies
       }
     </script>
+    <style is:inline>
+      /* Inline because the browser decides at first paint: from the external
+         stylesheet, Chrome dropped about half of the transitions. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}

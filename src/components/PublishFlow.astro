@@ -1,0 +1,181 @@
+---
+// How a post gets from a file to the live site, for the Launch Start project
+// page. The pulse runs the chain once for a push, then again from the daily
+// rebuild. Plain HTML/CSS like RubberDuckieParts, so it follows the site theme.
+import { hopTicks, litTicks, type Story } from '../lib/flow';
+import FlowFigure from './FlowFigure.astro';
+
+interface Props {
+  caption?: string;
+}
+
+const { caption } = Astro.props;
+
+const chain = [
+  { id: 'files', name: 'MDX files', detail: 'posts, logs, projects' },
+  { id: 'checks', name: 'Checks', detail: 'schemas and publish dates' },
+  { id: 'astro', name: 'Astro', detail: 'builds plain HTML' },
+  { id: 'edge', name: 'Cloudflare', detail: 'serves the finished pages' },
+];
+
+const story: Story = [
+  { from: 'files', to: 'checks' },
+  { from: 'checks', to: 'astro' },
+  { from: 'astro', to: 'edge' },
+  null,
+  null,
+  { from: 'daily', to: 'astro' },
+  { from: 'astro', to: 'edge' },
+];
+---
+
+<FlowFigure
+  caption={caption}
+  label="Diagram: MDX files (posts, logs and projects) go through checks (schemas and publish dates), then Astro builds plain HTML, then Cloudflare serves the finished pages. A daily rebuild also starts the Astro build, with no push needed."
+>
+  <div class="chain">
+    {
+      chain.map((node, index) => (
+        <>
+          {index > 0 && (
+            <div class={`wire to-${node.id}`}>
+              {hopTicks(story, chain[index - 1].id, node.id).map((tick) => (
+                <span class="flow-dot" style={`--tick:${tick}`} />
+              ))}
+            </div>
+          )}
+          <div class={`node ${node.id}`}>
+            <span class="name">{node.name}</span>
+            <span class="detail">{node.detail}</span>
+            {litTicks(story, node.id).map((tick) => (
+              <span class="flow-ring" style={`--tick:${tick}`} />
+            ))}
+          </div>
+        </>
+      ))
+    }
+    <div class="wire from-daily">
+      {
+        hopTicks(story, 'daily', 'astro').map((tick) => (
+          <span class="flow-dot" style={`--tick:${tick}`} />
+        ))
+      }
+    </div>
+    <div class="node daily">
+      <span class="name">Daily rebuild</span>
+      <span class="detail">no push needed</span>
+      {
+        litTicks(story, 'daily').map((tick) => (
+          <span class="flow-ring" style={`--tick:${tick}`} />
+        ))
+      }
+    </div>
+  </div>
+</FlowFigure>
+
+<style>
+  .chain {
+    display: grid;
+    grid-template-columns: 1fr var(--s-6) 1fr var(--s-6) 1fr var(--s-6) 1fr;
+    align-items: stretch;
+  }
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-1);
+    padding: var(--s-3) var(--s-2);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-m);
+    text-align: center;
+  }
+  .name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .detail {
+    font-size: var(--step--1);
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .wire {
+    position: relative;
+    align-self: center;
+    height: 2px;
+    background: color-mix(in srgb, var(--muted) 60%, transparent);
+    --x0: 0%;
+    --x1: 20%;
+    --x2: 80%;
+    --x3: 100%;
+    --y0: 50%;
+    --y1: 50%;
+    --y2: 50%;
+    --y3: 50%;
+  }
+  /* the rebuild hangs under Astro (column 5) and feeds up into it */
+  .from-daily {
+    grid-area: 2 / 5;
+    justify-self: center;
+    width: 0;
+    height: var(--s-8);
+    background: none;
+    border-left: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+    --x0: -1px;
+    --x1: -1px;
+    --x2: -1px;
+    --x3: -1px;
+    --y0: 100%;
+    --y1: 80%;
+    --y2: 20%;
+    --y3: 0%;
+  }
+  .daily {
+    grid-area: 3 / 5;
+    border-style: dashed;
+    border-width: 1.5px;
+  }
+  /* phones: the chain runs down the left, the rebuild feeds in from the right */
+  @media (max-width: 560px) {
+    .chain {
+      grid-template-columns: 1fr var(--s-6) 7rem;
+    }
+    .node,
+    .wire {
+      grid-column: 1;
+    }
+    .wire {
+      justify-self: center;
+      width: 2px;
+      height: var(--s-6);
+      --x0: 50%;
+      --x1: 50%;
+      --x2: 50%;
+      --x3: 50%;
+      --y0: 0%;
+      --y1: 20%;
+      --y2: 80%;
+      --y3: 100%;
+    }
+    /* Astro is the third node, so its row is 5 */
+    .from-daily {
+      grid-area: 5 / 2;
+      width: 100%;
+      height: 0;
+      border-left: 0;
+      border-top: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+      --x0: 100%;
+      --x1: 80%;
+      --x2: 20%;
+      --x3: 0%;
+      --y0: 0%;
+      --y1: 0%;
+      --y2: 0%;
+      --y3: 0%;
+    }
+    .daily {
+      grid-area: 5 / 3;
+    }
+  }
+</style>

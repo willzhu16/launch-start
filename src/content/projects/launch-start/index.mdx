@@ -17,6 +17,8 @@ sprints:
     endDate: 2026-08-03
 ---
 
+import PublishFlow from '../../../components/PublishFlow.astro';
+
 ## What & why
 
 Most of my side projects used to end up the same way: finished enough to matter, but buried in a private repo with most of the story missing.
@@ -38,6 +40,8 @@ So there is no CMS, no database, and no admin panel. Content lives as markdown i
 Launch Start is built around static content and boring reliability.
 
 MDX content with zod-validated frontmatter goes in. Astro turns it into static HTML. Cloudflare serves it from the edge. The site rebuilds on every push, with a scheduled rebuild to keep sprint counters and time-based pages honest.
+
+<PublishFlow caption="A push publishes the site. The daily rebuild publishes it again, in case a scheduled post is due." />
 
 There are no runtime API calls, no deployed secrets, and no server that needs to stay alive for the site to work.
 

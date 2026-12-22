@@ -12,9 +12,12 @@ import StatusLozenge from '../../../components/StatusLozenge.astro';
 import TechChips from '../../../components/TechChips.astro';
 import VideoFacade from '../../../components/VideoFacade.astro';
 import WeekRow from '../../../components/WeekRow.astro';
+import { site } from '../../../data/site';
 import Base from '../../../layouts/Base.astro';
 import { logPath, publishedLogs, publishedPosts, publishedProjects } from '../../../lib/content';
 import { fmtRange } from '../../../lib/dates';
+import { githubFacts } from '../../../lib/generated';
+import { calendarDay } from '../../../lib/publish';
 import { projectLd } from '../../../lib/seo';
 import { activeSprint } from '../../../lib/sprint';
 
@@ -29,7 +32,7 @@ const { title, pitch, status, tech, repo, demoUrl, videoId, cover, coverAlt, spr
 
 const { Content } = await render(project);
 
-const today = new Date();
+const today = calendarDay(new Date(), site.timezone);
 const allProjects = await publishedProjects();
 const logs = (await publishedLogs()).filter((l) => l.data.project.id === project.id);
 const posts = (await publishedPosts()).filter((p) => p.data.project?.id === project.id);
@@ -113,7 +116,7 @@ const next = allProjects[index - 1] ?? null; // newer
     </header>
 
     <div class="content prose-width">
-      <div id="cover">
+      <div id="cover" style={`view-transition-name:cover-${project.id}`}>
         {
           videoId ? (
             <VideoFacade videoId={videoId} title={`${title} — overview`} />
@@ -128,7 +131,7 @@ const next = allProjects[index - 1] ?? null; // newer
       </article>
 
       {
-        repo && (
+        repo && githubFacts(repo) && (
           <section aria-label="repository">
             <SectionLabel label="Repository — synced nightly" />
             <GitHubPanel repo={repo} />

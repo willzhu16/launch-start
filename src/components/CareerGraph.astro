@@ -1,13 +1,15 @@
 ---
 // The /about career git-graph: a static inline SVG.
 // Positions are computed from src/data/career.ts — editing history never
-// touches geometry. Experiences slot in by year (then file order), the years
+// touches geometry. It draws itself once, left to right, when it scrolls into
+// view. Experiences slot in by year (then file order), the years
 // become tick marks on the timeline, and each side project branches off (and
 // optionally merges back into) the node wired by its id. Horizontal scroll on
 // small screens.
 import { career } from '../data/career';
 import { connectorPath, layoutCareer } from '../lib/career-graph';
 import { placeLabel } from '../lib/svg-label';
+import FlowPlayer from './FlowPlayer.astro';
 
 const W = 800;
 const H = 278;
@@ -45,11 +47,17 @@ const description = [
 ]
   .join(' ')
   .trim();
+
+// Everything appears as one sweep crosses its x, so a point's share of the
+// width is its share of the sweep.
+const sweep = (x: number): string => (x / W).toFixed(3);
+const sweepLine = (from: number, to: number): string =>
+  `--at:${sweep(from)};--span:${sweep(to - from)}`;
 ---
 
 {
   career.length > 0 && (
-    <figure class="graph">
+    <figure class="graph" data-flow="static">
       <div class="scroll">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={description} width={W} height={H}>
           {years.map((tick) => (
@@ -60,30 +68,43 @@ const description = [
               </text>
             </>
           ))}
-          <line x1="40" y1={MAIN_Y} x2={W - 20} y2={MAIN_Y} class="lane-main" />
+          <line
+            x1="40"
+            y1={MAIN_Y}
+            x2={W - 20}
+            y2={MAIN_Y}
+            class="lane-main draw"
+            pathLength="1"
+            style={sweepLine(40, W - 20)}
+          />
           {connectors.map((connector) => (
-            <path d={connectorPath(connector)} class="lane-side" />
+            <path
+              d={connectorPath(connector)}
+              class="lane-side draw"
+              pathLength="1"
+              style={sweepLine(connector.from.x, connector.to.x)}
+            />
           ))}
           {mains.map((node) => {
             const p = placeLabel(node.x, node.label, W);
             return (
-              <>
+              <g class="appear" style={`--at:${sweep(node.x)}`}>
                 <circle cx={node.x} cy={node.y} r="7" class="dot-main" />
                 <text x={p.x} y={node.labelY} text-anchor={p.anchor} class="label">
                   {node.label}
                 </text>
-              </>
+              </g>
             );
           })}
           {[...sides, ...subs].map((node) => {
             const p = placeLabel(node.x, node.label, W);
             return (
-              <>
+              <g class="appear" style={`--at:${sweep(node.x)}`}>
                 <circle cx={node.x} cy={node.y} r="7" class="dot-side" />
                 <text x={p.x} y={node.labelY} text-anchor={p.anchor} class="label label-side">
                   {node.label}
                 </text>
-              </>
+              </g>
             );
           })}
         </svg>
@@ -95,6 +116,7 @@ const description = [
     </figure>
   )
 }
+<FlowPlayer />
 
 <style>
   .graph {
@@ -152,5 +174,36 @@ const description = [
     margin-top: var(--s-3);
     color: var(--muted);
     font-size: 0.6rem;
+  }
+  /* only these two states hide anything, so no-JS, reduced-motion and printed
+     pages always get the finished graph */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :is([data-flow='ready'], [data-flow='playing']) :is(.draw, .appear) {
+      --sweep: 1.8s;
+      --span: 0; /* a dot has no length, but a missing value would void the shorthand */
+      animation: draw calc(var(--sweep) * var(--span)) linear calc(var(--sweep) * var(--at)) backwards;
+    }
+    :is([data-flow='ready'], [data-flow='playing']) .appear {
+      animation-name: appear;
+      animation-duration: 250ms;
+    }
+    [data-flow='ready'] :is(.draw, .appear) {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
 </style>

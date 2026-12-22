@@ -22,6 +22,7 @@ const { title, status, cover, coverAlt, draft, createdDate } = project.data;
         alt={coverAlt ?? ''}
         widths={[480, 720, 960]}
         sizes="(max-width: 700px) 100vw, 320px"
+        style={`view-transition-name:cover-${project.id}`}
       />
     ) : (
       <div class="cover cover-empty" aria-hidden="true" />

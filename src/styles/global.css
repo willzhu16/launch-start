@@ -305,6 +305,22 @@ a:hover {
   }
 }
 
+/* Page-to-page motion: a project's cover travels between its card and its page
+   (matched by view-transition-name). The rest of the page swaps in a quick fade.
+   CSS only; browsers without cross-page view transitions just navigate. The
+   @view-transition rule that turns this on is inline in Base.astro. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 220ms;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 120ms;
+  }
+}
+
 /* lists that carry role="list" are layout lists — no markers */
 ul[role="list"],
 ol[role="list"] {

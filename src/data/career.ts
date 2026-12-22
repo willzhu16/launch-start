@@ -41,4 +41,5 @@ export const career: CareerNode[] = [
     into: 'nuu',
   },
   { id: 'duckie', year: '2026', label: 'Duckie', lane: 'side', from: 'launchstart' },
+  { id: 'rubberduckie', year: '2026', label: 'Rubber Duckie', lane: 'side', from: 'duckie' },
 ];

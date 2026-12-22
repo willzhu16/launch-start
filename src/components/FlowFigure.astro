@@ -1,0 +1,169 @@
+---
+// Frame for an animated diagram: card, caption and a pause control around a
+// slotted drawing. The drawing supplies its own wires and nodes; a .flow-dot
+// inside a wire travels it and a .flow-ring inside a node lights it, each at the
+// --tick that src/lib/flow.ts worked out. Three loops, then it rests.
+import FlowPlayer from './FlowPlayer.astro';
+
+interface Props {
+  /** The whole diagram in words; the drawing itself is hidden from screen readers. */
+  label: string;
+  caption?: string;
+}
+
+const { label, caption } = Astro.props;
+---
+
+<figure class="flow" data-flow="static" aria-label={label}>
+  <div class="flow-drawing" aria-hidden="true">
+    <slot />
+  </div>
+  <div class="flow-foot">
+    {caption && <figcaption class="mono">{caption}</figcaption>}
+    <button type="button" class="mono flow-toggle" data-flow-toggle hidden></button>
+  </div>
+</figure>
+<FlowPlayer />
+
+<style>
+  .flow {
+    margin-block: var(--s-6);
+  }
+  .flow-drawing {
+    padding: var(--s-6) var(--s-4);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-m);
+    font-family: var(--font-ui);
+  }
+  .flow-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-top: var(--s-2);
+    color: var(--muted);
+  }
+  figcaption {
+    font-size: 0.66rem;
+  }
+  .flow-toggle {
+    margin-left: auto;
+    padding: var(--s-1) var(--s-2);
+    border: 0;
+    background: none;
+    color: var(--pink-deep);
+    font-size: 0.66rem;
+    cursor: pointer;
+  }
+  .flow-toggle:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<style is:global>
+  /* A wire sets its route as four points, --x0/--y0 to --x3/--y3, in percent of
+     its own box. The first and last legs are short (the stem and the drop of a
+     forked wire); a straight wire puts the middle points at 20% and 80%. */
+  .flow-dot,
+  .flow-ring {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .flow-dot {
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pink);
+    translate: -50% -50%;
+  }
+  .flow-ring {
+    inset: -2px;
+    border: 2px solid var(--pink);
+    border-radius: inherit;
+    box-shadow: 0 0 0 4px var(--pink-tint);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is([data-flow="playing"], [data-flow="paused"]) :is(.flow-dot, .flow-ring) {
+      --tick-length: 0.7s;
+      animation: flow-hop calc(var(--tick-length) * 10) linear calc(var(--tick-length) * var(--tick)) 3;
+    }
+    :is([data-flow="playing"], [data-flow="paused"]) .flow-dot.back {
+      animation-name: flow-hop-back;
+    }
+    :is([data-flow="playing"], [data-flow="paused"]) .flow-ring {
+      animation-name: flow-light;
+    }
+    [data-flow="paused"] :is(.flow-dot, .flow-ring) {
+      animation-play-state: paused;
+    }
+  }
+  /* 10% is one tick: see FLOW_TICKS in src/lib/flow.ts */
+  @keyframes flow-hop {
+    0% {
+      left: var(--x0);
+      top: var(--y0);
+      opacity: 1;
+    }
+    2% {
+      left: var(--x1);
+      top: var(--y1);
+    }
+    8% {
+      left: var(--x2);
+      top: var(--y2);
+    }
+    10% {
+      left: var(--x3);
+      top: var(--y3);
+      opacity: 1;
+    }
+    10.1%,
+    100% {
+      left: var(--x3);
+      top: var(--y3);
+      opacity: 0;
+    }
+  }
+  @keyframes flow-hop-back {
+    0% {
+      left: var(--x3);
+      top: var(--y3);
+      opacity: 1;
+    }
+    2% {
+      left: var(--x2);
+      top: var(--y2);
+    }
+    8% {
+      left: var(--x1);
+      top: var(--y1);
+    }
+    10% {
+      left: var(--x0);
+      top: var(--y0);
+      opacity: 1;
+    }
+    10.1%,
+    100% {
+      left: var(--x0);
+      top: var(--y0);
+      opacity: 0;
+    }
+  }
+  @keyframes flow-light {
+    0% {
+      opacity: 0;
+    }
+    2%,
+    6% {
+      opacity: 1;
+    }
+    12%,
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

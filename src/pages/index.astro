@@ -23,13 +23,14 @@ import {
   scheduledProject,
 } from '../lib/content';
 import { fmtMono, fmtRange } from '../lib/dates';
+import { calendarDay } from '../lib/publish';
 import { personLd, websiteLd } from '../lib/seo';
 import { activeSprint, upcomingSprint } from '../lib/sprint';
 
 // Cross-entry content rules run once per build, here on the entry page.
 await assertContentIntegrity();
 
-const today = new Date();
+const today = calendarDay(new Date(), site.timezone);
 const projects = await publishedProjects();
 const writing = await latestWriting(5);
 
@@ -44,6 +45,10 @@ const scheduled = !active ? await scheduledProject(today) : null;
 const nextSprint = scheduled ? upcomingSprint(scheduled.data, today) : null;
 
 const latestAnything = writing[0] ?? null;
+const latestLogProject =
+  latestAnything?.type === 'log'
+    ? projects.find((project) => project.id === latestAnything.entry.data.project.id)
+    : null;
 
 const shelf = projects.slice(0, 6);
 ---
@@ -113,7 +118,7 @@ const shelf = projects.slice(0, 6);
     {
       !active && !nextSprint && latestAnything && (
         <p class="between mono">
-          Latest:{' '}
+          Latest{latestLogProject && ` from ${latestLogProject.data.title}`}:{' '}
           <a
             href={
               latestAnything.type === 'log'
@@ -217,6 +222,14 @@ const shelf = projects.slice(0, 6);
     text-align: center;
     margin-block: var(--s-8);
     color: var(--muted);
+  }
+  /* phones: this line lands at the bottom of the first screen, beside the Duckie
+     box, so it wraps short of that corner */
+  @media (max-width: 480px) {
+    .between {
+      padding-right: 6rem;
+      text-align: left;
+    }
   }
   .shelf {
     display: grid;

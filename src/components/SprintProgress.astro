@@ -6,10 +6,11 @@ import { type Sprint, sprintEnded, sprintProgress } from '../lib/sprint';
 
 interface Props {
   sprint: Sprint;
-  today?: Date;
+  /** Calendar date from calendarDay(), not the raw clock. */
+  today: Date;
 }
 
-const { sprint, today = new Date() } = Astro.props;
+const { sprint, today } = Astro.props;
 const progress = sprintProgress(sprint, today);
 const ended = sprintEnded(sprint, today);
 ---
