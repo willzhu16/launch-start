@@ -197,6 +197,15 @@ describe('dist smoke suite', () => {
     expect(rss).not.toMatch(/\d[wx], \//);
   });
 
+  it('ships every file the Duckie loader asks for', () => {
+    const loader = readFileSync(join(ROOT, 'src', 'components', 'DuckieHabitat.astro'), 'utf8');
+    const files = [...loader.matchAll(/'(\/duckie\/[^']+)'/g)].map(([, address]) => address);
+    expect(files).toContain('/duckie/duckie.js');
+    for (const file of files) {
+      expect(existsSync(join(DIST, file)), `missing ${file}`).toBe(true);
+    }
+  });
+
   it('emits a sitemap index', () => {
     expect(existsSync(join(DIST, 'sitemap-index.xml'))).toBe(true);
   });
