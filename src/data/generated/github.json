@@ -6,6 +6,15 @@
     "primaryLanguage": null,
     "latestRelease": null,
     "lastCommitDate": "2026-07-16T07:59:07Z",
-    "fetchedAt": "2026-12-21T18:15:29.683Z"
+    "fetchedAt": "2026-12-22T16:13:45.228Z"
+  },
+  "willzhu16/rubber-duckie-desktop": {
+    "url": "https://github.com/willzhu16/rubber-duckie-desktop",
+    "description": "A little rubber duck who sits on your Windows desktop and helps you talk through bugs. Chat, transcription and spoken replies run locally.",
+    "stars": 0,
+    "primaryLanguage": "TypeScript",
+    "latestRelease": null,
+    "lastCommitDate": "2026-12-14T03:24:21Z",
+    "fetchedAt": "2026-12-22T16:13:45.228Z"
   }
 }
